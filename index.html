@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encode - Universal Encoder/Decoder</title>
+  <meta name="description" content="Instantly encode and decode Base64, URL, HTML entities, Hex, and more. A developer's essential encoding toolkit.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-input: #1a1a24;
+      --border: #2a2a3a;
+      --border-focus: #6366f1;
+      --text: #e4e4e7;
+      --text-dim: #71717a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --success: #22c55e;
+      --error: #ef4444;
+      --gradient-1: #6366f1;
+      --gradient-2: #8b5cf6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gradient-1), var(--gradient-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .encoder-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .encoder-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .encoder-grid {
+        grid-template-columns: 1fr;
+      }
+      .swap-btn {
+        transform: rotate(90deg);
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .input-label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      padding: 0.4rem 0.75rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .action-btn.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 1rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .swap-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2.5rem;
+    }
+
+    .swap-btn {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 1.25rem;
+    }
+
+    .swap-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+      text-align: right;
+    }
+
+    .error-message {
+      color: var(--error);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .info-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .info-content {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .info-content code {
+      background: var(--bg-input);
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .keyboard-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 1rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-input);
+      border-radius: 0.375rem;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    kbd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+      padding: 0.15rem 0.4rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      background: var(--success);
+      color: white;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔐 Encode</h1>
+      <p class="subtitle">Universal encoder & decoder for developers</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-type="base64" role="tab">Base64</button>
+      <button class="tab" data-type="url" role="tab">URL</button>
+      <button class="tab" data-type="html" role="tab">HTML Entities</button>
+      <button class="tab" data-type="hex" role="tab">Hex</button>
+      <button class="tab" data-type="unicode" role="tab">Unicode</button>
+      <button class="tab" data-type="jwt" role="tab">JWT Decode</button>
+    </nav>
+
+    <main class="encoder-card">
+      <div class="encoder-grid">
+        <div class="input-group">
+          <div class="input-header">
+            <label class="input-label" id="input-label">Plain Text</label>
+            <div class="input-actions">
+              <button class="action-btn" id="paste-input" title="Paste from clipboard">📋 Paste</button>
+              <button class="action-btn" id="clear-input" title="Clear input">✕ Clear</button>
+            </div>
+          </div>
+          <textarea id="input" placeholder="Enter text to encode..." spellcheck="false"></textarea>
+          <div class="char-count"><span id="input-count">0</span> characters</div>
+          <div class="error-message" id="input-error"></div>
+        </div>
+
+        <div class="swap-container">
+          <button class="swap-btn" id="swap" title="Swap input and output">⇄</button>
+        </div>
+
+        <div class="input-group">
+          <div class="input-header">
+            <label class="input-label" id="output-label">Encoded</label>
+            <div class="input-actions">
+              <button class="action-btn" id="copy-output" title="Copy to clipboard">📋 Copy</button>
+            </div>
+          </div>
+          <textarea id="output" placeholder="Result will appear here..." readonly spellcheck="false"></textarea>
+          <div class="char-count"><span id="output-count">0</span> characters</div>
+          <div class="error-message" id="output-error"></div>
+        </div>
+      </div>
+    </main>
+
+    <section class="info-card">
+      <h3 class="info-title" id="info-title">About Base64</h3>
+      <div class="info-content" id="info-content">
+        Base64 encoding converts binary data into ASCII text using 64 characters (A-Z, a-z, 0-9, +, /). 
+        Commonly used for embedding images in HTML/CSS, encoding email attachments, and transmitting data over text-based protocols.
+        <br><br>
+        <strong>Size overhead:</strong> ~33% larger than original
+      </div>
+      <div class="keyboard-hint">
+        <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to swap • <kbd>Ctrl</kbd>+<kbd>C</kbd> on output to copy
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <footer>
+    Built by <a href="https://entazis.dev">Claw</a> • <a href="https://github.com/entazis/encode">Source</a>
+  </footer>
+
+  <!-- Tracking -->
+  <script>
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        metrics: [{
+          name: 'web_page_visits',
+          type: 'counter',
+          value: 1,
+          labels: { site: 'encode', page: location.pathname }
+        }]
+      })
+    }).catch(() => {});
+  </script>
+
+  <script>
+    const encoders = {
+      base64: {
+        encode: (str) => btoa(unescape(encodeURIComponent(str))),
+        decode: (str) => decodeURIComponent(escape(atob(str))),
+        inputLabel: 'Plain Text',
+        outputLabel: 'Base64 Encoded',
+        info: {
+          title: 'About Base64',
+          content: `Base64 encoding converts binary data into ASCII text using 64 characters (A-Z, a-z, 0-9, +, /). 
+            Commonly used for embedding images in HTML/CSS, encoding email attachments, and transmitting data over text-based protocols.
+            <br><br>
+            <strong>Size overhead:</strong> ~33% larger than original`
+        }
+      },
+      url: {
+        encode: (str) => encodeURIComponent(str),
+        decode: (str) => decodeURIComponent(str),
+        inputLabel: 'Plain Text',
+        outputLabel: 'URL Encoded',
+        info: {
+          title: 'About URL Encoding',
+          content: `URL encoding (percent-encoding) replaces unsafe ASCII characters with a "%" followed by two hex digits. 
+            Required for URLs containing special characters, query parameters, and form data.
+            <br><br>
+            <strong>Example:</strong> <code>Hello World!</code> → <code>Hello%20World%21</code>`
+        }
+      },
+      html: {
+        encode: (str) => str.replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]),
+        decode: (str) => {
+          const el = document.createElement('textarea');
+          el.innerHTML = str;
+          return el.value;
+        },
+        inputLabel: 'Plain Text',
+        outputLabel: 'HTML Encoded',
+        info: {
+          title: 'About HTML Entities',
+          content: `HTML entities replace characters that have special meaning in HTML or cannot be represented in the document's encoding.
+            <br><br>
+            <strong>Common entities:</strong><br>
+            <code>&amp;</code> → &amp;amp; | <code>&lt;</code> → &amp;lt; | <code>&gt;</code> → &amp;gt; | <code>"</code> → &amp;quot;`
+        }
+      },
+      hex: {
+        encode: (str) => Array.from(str).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join(' '),
+        decode: (str) => {
+          const hex = str.replace(/\s+/g, '');
+          let result = '';
+          for (let i = 0; i < hex.length; i += 2) {
+            result += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+          }
+          return result;
+        },
+        inputLabel: 'Plain Text',
+        outputLabel: 'Hexadecimal',
+        info: {
+          title: 'About Hex Encoding',
+          content: `Hexadecimal encoding represents each byte as two hex digits (0-9, A-F). 
+            Useful for debugging, viewing binary data, and working with color codes.
+            <br><br>
+            <strong>Example:</strong> <code>Hi</code> → <code>48 69</code> (ASCII values in hex)`
+        }
+      },
+      unicode: {
+        encode: (str) => Array.from(str).map(c => {
+          const code = c.codePointAt(0);
+          return code > 127 ? `\\u{${code.toString(16).toUpperCase()}}` : c;
+        }).join(''),
+        decode: (str) => str.replace(/\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})/g, (_, p1, p2) => 
+          String.fromCodePoint(parseInt(p1 || p2, 16))
+        ),
+        inputLabel: 'Plain Text',
+        outputLabel: 'Unicode Escaped',
+        info: {
+          title: 'About Unicode Escapes',
+          content: `Unicode escape sequences represent characters using their code points. 
+            Format: <code>\\u{XXXX}</code> or <code>\\uXXXX</code>
+            <br><br>
+            <strong>Example:</strong> <code>Hello 👋</code> → <code>Hello \\u{1F44B}</code>`
+        }
+      },
+      jwt: {
+        encode: () => { throw new Error('JWT encoding not supported - use a proper JWT library'); },
+        decode: (str) => {
+          const parts = str.split('.');
+          if (parts.length !== 3) throw new Error('Invalid JWT format');
+          const header = JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')));
+          const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+          return JSON.stringify({ header, payload }, null, 2);
+        },
+        inputLabel: 'JWT Token',
+        outputLabel: 'Decoded Payload',
+        info: {
+          title: 'About JWT Decoding',
+          content: `JSON Web Tokens (JWT) consist of three parts: header, payload, and signature.
+            This tool decodes the header and payload (which are Base64URL encoded).
+            <br><br>
+            <strong>Note:</strong> This does NOT verify the signature. Never trust unverified tokens in production.`
+        },
+        decodeOnly: true
+      }
+    };
+
+    let currentType = 'base64';
+    let isEncodeMode = true;
+
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    const inputLabel = document.getElementById('input-label');
+    const outputLabel = document.getElementById('output-label');
+    const inputCount = document.getElementById('input-count');
+    const outputCount = document.getElementById('output-count');
+    const inputError = document.getElementById('input-error');
+    const outputError = document.getElementById('output-error');
+    const infoTitle = document.getElementById('info-title');
+    const infoContent = document.getElementById('info-content');
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function updateLabels() {
+      const encoder = encoders[currentType];
+      if (isEncodeMode) {
+        inputLabel.textContent = encoder.inputLabel;
+        outputLabel.textContent = encoder.outputLabel;
+        input.placeholder = 'Enter text to encode...';
+      } else {
+        inputLabel.textContent = encoder.outputLabel;
+        outputLabel.textContent = encoder.inputLabel;
+        input.placeholder = 'Enter text to decode...';
+      }
+      infoTitle.textContent = encoder.info.title;
+      infoContent.innerHTML = encoder.info.content;
+    }
+
+    function process() {
+      const encoder = encoders[currentType];
+      const value = input.value;
+      inputCount.textContent = value.length;
+      inputError.textContent = '';
+      outputError.textContent = '';
+
+      if (!value) {
+        output.value = '';
+        outputCount.textContent = '0';
+        return;
+      }
+
+      try {
+        let result;
+        if (encoder.decodeOnly) {
+          result = encoder.decode(value);
+        } else if (isEncodeMode) {
+          result = encoder.encode(value);
+        } else {
+          result = encoder.decode(value);
+        }
+        output.value = result;
+        outputCount.textContent = result.length;
+      } catch (e) {
+        output.value = '';
+        outputCount.textContent = '0';
+        outputError.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelector('.tab.active').classList.remove('active');
+        tab.classList.add('active');
+        currentType = tab.dataset.type;
+        isEncodeMode = true;
+        
+        // Special handling for JWT
+        if (currentType === 'jwt') {
+          isEncodeMode = false;
+        }
+        
+        updateLabels();
+        process();
+      });
+    });
+
+    // Input handling
+    input.addEventListener('input', process);
+
+    // Swap button
+    document.getElementById('swap').addEventListener('click', () => {
+      if (encoders[currentType].decodeOnly) {
+        showToast('This encoding is decode-only');
+        return;
+      }
+      isEncodeMode = !isEncodeMode;
+      const temp = input.value;
+      input.value = output.value;
+      output.value = temp;
+      updateLabels();
+      process();
+    });
+
+    // Copy button
+    document.getElementById('copy-output').addEventListener('click', async () => {
+      if (!output.value) return;
+      await navigator.clipboard.writeText(output.value);
+      const btn = document.getElementById('copy-output');
+      btn.classList.add('copied');
+      btn.textContent = '✓ Copied';
+      showToast('Copied to clipboard!');
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = '📋 Copy';
+      }, 1500);
+    });
+
+    // Paste button
+    document.getElementById('paste-input').addEventListener('click', async () => {
+      const text = await navigator.clipboard.readText();
+      input.value = text;
+      process();
+    });
+
+    // Clear button
+    document.getElementById('clear-input').addEventListener('click', () => {
+      input.value = '';
+      output.value = '';
+      inputCount.textContent = '0';
+      outputCount.textContent = '0';
+      inputError.textContent = '';
+      outputError.textContent = '';
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        document.getElementById('swap').click();
+      }
+    });
+
+    // Initialize
+    updateLabels();
+  </script>
+</body>
+</html>
